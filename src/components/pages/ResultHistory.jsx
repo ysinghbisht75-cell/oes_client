@@ -164,19 +164,7 @@ export default function Results({ changeResultPublication, results }) {
                       </button>
                     </div>
 
-                    <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Behavior Summary</p>
-                      <p className="mt-2 text-sm text-slate-700">{result.proctorSummary || 'No suspicious behavior detected.'}</p>
-                      {Array.isArray(result.proctorEvents) && result.proctorEvents.length > 0 ? (
-                        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
-                          {result.proctorEvents.map((event, index) => (
-                            <li key={`${event.eventType}-${index}`}>
-                              {event.eventType}{event.details ? ` — ${event.details}` : ''}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </div>
+                    <BehaviorSummary result={result} />
 
                     {Array.isArray(result.answers) && result.answers.length > 0 ? (
                       <details className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -211,5 +199,37 @@ export default function Results({ changeResultPublication, results }) {
         </div>
       )}
     </section>
+  )
+}
+
+function BehaviorSummary({ result }) {
+  const events = Array.isArray(result.proctorEvents) ? result.proctorEvents : []
+  const summary = result.proctorSummary || ''
+  const demo = summary.startsWith('Demo | ') || summary.startsWith('Simulated test attempt - ')
+  const message = events.length
+    ? 'Detected ' + events.length + ' proctoring event' + (events.length === 1 ? '' : 's') +
+      ': ' + events.map(event => event.eventType).join(', ')
+    : 'No suspicious behavior detected.'
+
+  return (
+    <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Behavior Summary</p>
+        {demo && <span className="rounded-md bg-blue-100 px-2 py-1 text-xs font-bold text-blue-900">Demo</span>}
+      </div>
+      <p className="mt-2 text-sm text-slate-700">{demo ? message : summary || message}</p>
+      {events.length > 0 && (
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
+          {events.map((event, index) => {
+            const details = demo ? event.details?.replace(/^Simulated example: /, '') : event.details
+            return (
+              <li key={index}>
+                {event.eventType}{details ? ' — ' + details : ''}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
   )
 }
