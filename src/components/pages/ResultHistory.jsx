@@ -213,10 +213,9 @@ function BehaviorSummary({ result }) {
 
   return (
     <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Behavior Summary</p>
-        {demo && <span className="rounded-md bg-blue-100 px-2 py-1 text-xs font-bold text-blue-900">Demo</span>}
-      </div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        Behavior Summary{demo && " (simulated)"}
+      </p>
       <p className="mt-2 text-sm text-slate-700">{demo ? message : summary || message}</p>
       {events.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
