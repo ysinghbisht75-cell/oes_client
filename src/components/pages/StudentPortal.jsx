@@ -16,16 +16,17 @@ export default function Student({ exams, questions, results = [], user }) {
     <section className="mx-auto w-full max-w-6xl">
       {message ? <p className="mb-6 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-800">{message}</p> : null}
 
-      <section className="panel mb-6">
+      <nav className="tabs" aria-label="Student sections"><a className="pb-3 font-semibold text-blue-800" href="#exams">My exams</a><a className="pb-3 font-semibold text-blue-800" href="#results">My results</a></nav>
+      <section id="exams" className="panel mb-6">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-xl font-bold text-slate-950">
-            Published Exams
+            My exams
           </h2>
           <span className="badge">{publishedExams.length} published</span>
         </div>
 
         {publishedExams.length > 0 ? (
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {publishedExams.map((exam) => {
               const questionCount = questions.filter((question) =>
                 (exam.questionIds || []).includes(question.id),
@@ -43,7 +44,7 @@ export default function Student({ exams, questions, results = [], user }) {
                       <p className="text-sm text-slate-600">{exam.subject}</p>
                     </div>
                     {isTaken ? (
-                      <span className="badge bg-slate-200 text-slate-700">Already taken</span>
+                      <span className="badge bg-slate-200 text-slate-700">Completed</span>
                     ) : (
                       <Link className="btn-light" to={`/student/exams/${exam.id}`}>
                         Open exam
@@ -60,10 +61,10 @@ export default function Student({ exams, questions, results = [], user }) {
                     </span>
                     {exam.startDate ? (
                       <span className="rounded-lg bg-white px-3 py-2">
-                        From {exam.startDate}
+                        {exam.startDate === exam.endDate ? "" : "From "}{exam.startDate}
                       </span>
                     ) : null}
-                    {exam.endDate ? (
+                    {exam.endDate && exam.endDate !== exam.startDate ? (
                       <span className="rounded-lg bg-white px-3 py-2">
                         To {exam.endDate}
                       </span>
@@ -78,10 +79,10 @@ export default function Student({ exams, questions, results = [], user }) {
         )}
       </section>
 
-      <section className="panel">
+      <section id="results" className="panel">
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-xl font-bold text-slate-950">
-            My Published Attempts
+            My results
           </h2>
           <span className="badge">
             {publishedResults.filter((result) => (result.studentEmail || '').trim().toLowerCase() === currentUserEmail).length} published

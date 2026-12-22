@@ -22,12 +22,11 @@ export default function ExamManagementPage({
   return (
     <section className="panel">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-xl font-bold text-black">Create and Manage Exams</h2>
+        <h2 className="text-xl font-bold text-black">Exam management</h2>
         <span className="badge">{exams.length} exams</span>
       </div>
 
-      <form className="mb-6 grid gap-2 items-end
-             xl:grid-cols-[200px_200px_100px_160px_160px_110px_130px]" onSubmit={addExam}>
+      <form className="mb-6 exam-form" onSubmit={addExam}>
         {examFields.map((field) => (
           <label className="label" key={field.name}>
             {field.label}
@@ -59,7 +58,7 @@ export default function ExamManagementPage({
 
       {editingExamId ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl">
+          <div className="max-h-[90vh] overflow-y-auto w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <div>
                 <h3 className="text-lg font-semibold text-slate-900">Edit Exam</h3>
@@ -118,22 +117,22 @@ export default function ExamManagementPage({
       ) : (
         <div className="space-y-3">
           {exams.map((exam) => (
-            <div className="rounded-xl border border-slate-200 bg-white p-4" key={exam.id}>
+            <div className="exam-row" key={exam.id}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-black font-semibold">{exam.title}</p>
                   <small className="text-slate-600">{exam.subject}</small>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    className="rounded-lg border border-slate-300 bg-green-400 px-3 py-1 text-sm font-bold text-black"
+                    className="action"
                     onClick={() => startEditExam(exam)}
                   >
                     Edit
                   </button>
                   <select
-                    className="rounded-lg border border-slate-300 bg-blue-400 px-3 py-1 text-sm font-bold text-black"
+                    aria-label={exam.title + " status"} className={exam.status === "Draft" ? "status-select draft" : "status-select"}
                     value={exam.status}
                     onChange={(event) =>
                       editExam(exam.id, {
@@ -146,18 +145,18 @@ export default function ExamManagementPage({
                   </select>
                   <button
                     type="button"
-                    className="rounded-lg border border-red-500 bg-red-500 px-3 py-1 text-sm font-bold text-black"
+                    className="action danger"
                     onClick={() => removeExam(exam.id)}
                   >
                     Delete
                   </button>
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2 text-sm text-slate-700">
+              <div className="meta">
                 <span>{exam.duration} min</span>
-                <span>{exam.status}</span>
-                {exam.startDate ? <span>From {exam.startDate}</span> : null}
-                {exam.endDate ? <span>To {exam.endDate}</span> : null}
+                <span>{exam.questionIds?.length || 0} questions</span>
+                {exam.startDate ? <span>{exam.startDate === exam.endDate ? "" : "From "}{exam.startDate}</span> : null}
+                {exam.endDate && exam.endDate !== exam.startDate ? <span>To {exam.endDate}</span> : null}
               </div>
             </div>
           ))}

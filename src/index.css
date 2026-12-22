@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./portal.css";
 
 @layer base {
   body {
@@ -24,9 +25,6 @@
     @apply min-h-screen bg-slate-50 px-4 py-5 text-slate-900 sm:px-6 lg:px-8;
   }
 
-  .login-bg {
-    @apply grid min-h-screen place-items-center bg-slate-100 px-4 py-8 text-slate-900;
-  }
 
   .card {
     @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-sm;
@@ -62,17 +60,5 @@
 
   .empty-box {
     @apply rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm font-semibold text-slate-500;
-  }
-
-  .admin-tab {
-    @apply w-full rounded-lg px-4 py-3 text-left text-sm font-bold;
-  }
-
-  .admin-tab-active {
-    @apply bg-teal-700 text-white;
-  }
-
-  .admin-tab-normal {
-    @apply bg-slate-50 text-slate-700 hover:bg-teal-50 hover:text-teal-800;
   }
 }

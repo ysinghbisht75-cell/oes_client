@@ -73,14 +73,14 @@ export default function Results({ changeResultPublication, results }) {
     <section className="panel">
       <div className="mb-5 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <h2 className="text-xl font-bold text-black">
-          Student Result History
+          Student results
         </h2>
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center min-w-0">
           <label className="text-sm font-semibold text-slate-700" htmlFor="exam-result-filter">
             Exam
           </label>
           <select
-            className="min-w-0 max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-teal-500"
+            className="min-w-0 max-w-full sm:w-64 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-teal-500"
             id="exam-result-filter"
             disabled={busy}
             onChange={(event) => {
@@ -109,22 +109,22 @@ export default function Results({ changeResultPublication, results }) {
       </div>
       <p role="status" className="mb-4 text-sm font-semibold text-slate-700 empty:hidden">{message}</p>
       {results.length === 0 ? (
-        <p className="empty-box">No results yet in this session.</p>
+        <p className="empty-box">No results yet.</p>
       ) : examGroups.length === 0 ? (
         <p className="empty-box">No results found for this exam.</p>
       ) : (
         <div className="space-y-5">
           {examGroups.map((group) => (
-            <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4" key={group.examId || group.examTitle}>
-              <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <details className="result-group" key={group.examId || group.examTitle}>
+              <summary>
                 <div>
                   <h3 className="text-lg font-bold text-slate-950">{group.examTitle}</h3>
                   {group.subject ? <p className="text-sm text-slate-600">{group.subject}</p> : null}
                 </div>
-                <span className="badge">{group.results.length} attempt{group.results.length === 1 ? '' : 's'}</span>
-              </div>
+                <span className="badge">{group.results.filter(item => item.published).length} of {group.results.length} published</span>
+              </summary>
 
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {group.results.map((result) => (
                   <div className="rounded-xl border border-slate-200 bg-white p-4" key={result.id}>
                     <div className="flex items-start justify-between gap-3">
@@ -206,7 +206,7 @@ export default function Results({ changeResultPublication, results }) {
                   </div>
                 ))}
               </div>
-            </section>
+            </details>
           ))}
         </div>
       )}

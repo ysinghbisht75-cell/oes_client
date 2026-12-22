@@ -3,9 +3,9 @@ import QuestionBankPage from './QuestionBank.jsx'
 import ResultHistoryPage from './AdminResultHistory.jsx'
 
 const tabs = [
-  { key: 'exams', label: 'Exam Management' },
-  { key: 'questions', label: 'Question Bank' },
-  { key: 'results', label: 'Result History' },
+  { key: 'exams', label: 'Exams', icon: 'M5 4h14v18H5z M9 2h6v5H9z M9 12h6M9 16h5' },
+  { key: 'questions', label: 'Question Bank', icon: 'M3 4h6q3 0 3 3v14q0-3-3-3H3z M21 4h-6q-3 0-3 3v14q0-3 3-3h6z' },
+  { key: 'results', label: 'Results', icon: 'M3 3v18h18 M8 16v-5 M13 16V5 M18 16V8' },
 ]
 
 export default function Admin({
@@ -17,19 +17,20 @@ export default function Admin({
   setActiveAdminTab,
 }) {
   return (
-    <section className="w-full space-y-5 lg:grid lg:grid-cols-[220px_1fr] lg:gap-5 px-4 lg:px-6">
-      <aside className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 sticky top-4 h-fit">
+    <section>
+      <nav className="tabs" aria-label="Administration">
         {tabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
-            className={`admin-tab ${activeAdminTab === tab.key ? 'admin-tab-active' : 'admin-tab-normal'}`}
+            aria-pressed={activeAdminTab === tab.key}
             onClick={() => setActiveAdminTab(tab.key)}
           >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={tab.icon}/></svg>
             {tab.label}
           </button>
         ))}
-      </aside>
+      </nav>
 
       <div className="min-w-0">
         {activeAdminTab === 'exams' && (
