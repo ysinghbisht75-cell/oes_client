@@ -3,6 +3,9 @@ import { useMemo, useState } from 'react'
 export default function Results({ changeResultPublication, results }) {
   const [selectedExamKey, setSelectedExamKey] = useState('all')
 
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
   const formatDate = (value) => {
     if (!value) return 'Recently'
 
@@ -34,20 +37,56 @@ export default function Results({ changeResultPublication, results }) {
     : allExamGroups.filter((group) => group.key === selectedExamKey)
   const filteredAttemptCount = examGroups.reduce((total, group) => total + group.results.length, 0)
 
+  const hidden = examGroups.flatMap(group => group.results.filter(result => !result.published))
+
+  async function publishAll() {
+    const scope = selectedExamKey === 'all' ? 'all exams' : examGroups[0]?.examTitle
+    if (busy || !hidden.length || !window.confirm(
+      'Publish ' + hidden.length + ' hidden result(s) for ' + scope + '? Students will see their scores.',
+    )) return
+
+    setBusy(true)
+    const queue = [...hidden]
+    let completed = 0
+    let published = 0
+    setMessage('Publishing 0 of ' + hidden.length)
+    async function worker() {
+      while (queue.length) {
+        const result = queue.shift()
+        const response = await changeResultPublication(result.id, true)
+        if (response.success) published++
+        completed++
+        setMessage('Publishing ' + completed + ' of ' + hidden.length)
+      }
+    }
+    try {
+      await Promise.all(Array.from({ length: Math.min(4, hidden.length) }, worker))
+      const failed = hidden.length - published
+      setMessage('Published ' + published + ' of ' + hidden.length + ' results.' +
+        (failed ? ' Use Publish All again to retry the ' + failed + ' remaining.' : ''))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <section className="panel">
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-5 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <h2 className="text-xl font-bold text-black">
           Student Result History
         </h2>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
           <label className="text-sm font-semibold text-slate-700" htmlFor="exam-result-filter">
             Exam
           </label>
           <select
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-teal-500"
+            className="min-w-0 max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-teal-500"
             id="exam-result-filter"
-            onChange={(event) => setSelectedExamKey(event.target.value)}
+            disabled={busy}
+            onChange={(event) => {
+              setMessage('')
+              setSelectedExamKey(event.target.value)
+            }}
             value={selectedExamKey}
           >
             <option value="all">All exams</option>
@@ -58,8 +97,17 @@ export default function Results({ changeResultPublication, results }) {
             ))}
           </select>
           <span className="badge">{filteredAttemptCount} attempt{filteredAttemptCount === 1 ? '' : 's'}</span>
+          <button
+            type="button"
+            className="btn disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={busy || !hidden.length}
+            onClick={publishAll}
+          >
+            {busy ? 'Publishing...' : 'Publish All (' + hidden.length + ')'}
+          </button>
         </div>
       </div>
+      <p role="status" className="mb-4 text-sm font-semibold text-slate-700 empty:hidden">{message}</p>
       {results.length === 0 ? (
         <p className="empty-box">No results yet in this session.</p>
       ) : examGroups.length === 0 ? (
@@ -100,7 +148,17 @@ export default function Results({ changeResultPublication, results }) {
                       <button
                         className="btn-light"
                         type="button"
-                        onClick={() => changeResultPublication?.(result.id, !result.published)}
+                        disabled={busy}
+                        onClick={async () => {
+                          setBusy(true)
+                          setMessage('')
+                          try {
+                            const response = await changeResultPublication(result.id, !result.published)
+                            if (!response.success) setMessage(response.error || 'Could not update this result.')
+                          } finally {
+                            setBusy(false)
+                          }
+                        }}
                       >
                         {result.published ? 'Unpublish' : 'Publish'}
                       </button>
